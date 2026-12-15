@@ -346,6 +346,9 @@ def svc_page(s):
         lim = f'''<section><div class="wrap"><div class="sec-head"><div class="kicker">בלי הבטחות ריקות</div><h2 class="d">מה {e(s["short"])} עושה, ומה לא</h2><p class="lede">אנחנו מעדיפים שתדעו מראש. ככה גם הציפיות וגם התוצאה מדויקות.</p></div>
 <div class="lim"><div class="yes"><h3>מה זה נותן</h3><ul>{''.join("<li>"+e(x)+"</li>" for x in s["yes"])}</ul></div><div class="no"><h3>מה זה לא עושה</h3><ul>{''.join("<li>"+e(x)+"</li>" for x in s["no"])}</ul></div></div></div></section>'''
         cov = COVERAGE if s.get('coverage') else ''
+        if s.get('coverage') or s['path'].split('/')[-1] in ('electric-car-protection','luxury-car-protection','new-car-protection'):
+            from models_block import models_html
+            cov += models_html('הגנה לפי דגם', 'הרכב שלכם')
         price = f'''<section class="band-coal"><div class="wrap split"><div><div class="kicker">מחיר</div><h2 class="d" style="margin:14px 0">מה משפיע על המחיר</h2><p class="lede">אין מחיר אחד שמתאים לכל רכב. אלה הגורמים שקובעים את ההצעה, ונפרט אותם בהצעה שתקבלו.</p><div class="row mt"><a class="btn btn-y" href="{rel("/pricing")}">איך מחשבים מחיר לציפוי</a></div></div><ol class="prose" style="color:var(--bone)">{''.join("<li>"+e(x)+"</li>" for x in s["factors"])}</ol></div></section>'''
         steps = process_steps()
         faq = f'<section class="band-paper"><div class="wrap"><div class="sec-head"><div class="kicker">שאלות נפוצות</div><h2 class="d">שאלות על {e(s["short"])}</h2></div>{faq_html(s["faqs"])}</div></section>'

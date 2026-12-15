@@ -1,4 +1,5 @@
 from logo_anim import logo_anim
+from models_block import models_html
 from build import *
 from content_guides import G, GBY
 from pages_services import S, process_steps, STEPS, COVERAGE
@@ -61,7 +62,7 @@ def rest(guides, who_html):
 <figure><img src="{A('ppf-squeegee.jpg')}" alt="החלקת פילם PPF על מכסה מנוע במגב" loading="lazy"><figcaption>החלקת הפילם</figcaption></figure>
 </div><div class="row mt"><a class="btn btn-o" href="{rel('/gallery')}">לכל העבודות</a><a class="btn btn-o" href="{SITE['instagram']}">באינסטגרם</a></div></div></section>
 
-<section><div class="wrap"><div class="sec-head"><div class="kicker">למי זה מתאים</div><h2 class="d">כל רכב מתחיל משאלה אחרת</h2></div><div class="cards">{who_html}</div></div></section>
+<section><div class="wrap"><div class="sec-head"><div class="kicker">למי זה מתאים</div><h2 class="d">כל רכב מתחיל משאלה אחרת</h2></div><div class="cards">{who_html}</div></div></section>{models_html()}
 
 <section class="band-paper"><div class="wrap"><div class="sec-head"><div class="kicker">מרכז הידע</div><h2 class="d">לפני שמחליטים, קוראים</h2><p class="lede" style="color:var(--ink-2)">{len(G)} מדריכים, מילון מונחים וכלים. כתבנו אותם כדי שתבינו מה אתם קונים, גם אם בסוף לא תבחרו בנו.</p></div><div class="cards">{guides}</div><div class="row mt"><a class="btn btn-k" href="{rel('/guides')}">לכל המדריכים</a><a class="btn btn-o" style="color:var(--ink)" href="{rel('/glossary')}">מילון מונחים</a></div></div></section>
 
