@@ -60,7 +60,7 @@ def guide_page(x):
                "author": {"@type": "Organization", "name": "Nexus Art"}, "publisher": {"@id": "https://nexusart.co.il/#business"}, "mainEntityOfPage": SITE['domain'] + '/guides/' + x['slug'], "articleSection": x['cat']}]
     if x['faqs']:
         schema.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in x['faqs']]})
-    tt = x['title'] if len(x['title']) <= 52 else x['short']
+    tt = x['title'] if len(x['title']) <= 52 else (x['title'].split(':')[0] if len(x['title'].split(':')[0]) <= 52 else x['short'])
     page('/guides/' + x['slug'], tt + ' | Nexus Art', x['desc'], body, crumbs=[('/guides', 'מרכז הידע'), (None, x['short'])], schema=schema, paper=True)
 
 def card(x):
