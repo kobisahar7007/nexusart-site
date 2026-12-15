@@ -226,13 +226,13 @@ def build():
     open(os.path.join(DIST, 'api', '_kb.js'), 'w', encoding='utf-8').write('export default ' + json.dumps(kb, ensure_ascii=False) + ';\n')
     open(os.path.join(DIST, 'package.json'), 'w').write(json.dumps({'name': 'nexusart-site', 'private': True, 'type': 'module'}, indent=2))
     vc = {'cleanUrls': True, 'trailingSlash': False,
-          'redirects': [{'source': '/articles/what-is-ppf.html', 'destination': '/guides/ppf-guide', 'permanent': True},
-                        {'source': '/articles/full-vs-partial-ppf.html', 'destination': '/guides/full-front-vs-full-body', 'permanent': True},
-                        {'source': '/articles/ppf-new-car.html', 'destination': '/services/new-car-protection', 'permanent': True},
-                        {'source': '/articles/ppf-finish-guide.html', 'destination': '/guides/ppf-clear-matte-color', 'permanent': True},
-                        {'source': '/articles/choosing-ppf-studio-rishon.html', 'destination': '/guides/ppf-rishon-lezion', 'permanent': True},
+          'redirects': [{'source': '/articles/what-is-ppf{.html}?', 'destination': '/guides/ppf-guide', 'permanent': True},
+                        {'source': '/articles/full-vs-partial-ppf{.html}?', 'destination': '/guides/full-front-vs-full-body', 'permanent': True},
+                        {'source': '/articles/ppf-new-car{.html}?', 'destination': '/services/new-car-protection', 'permanent': True},
+                        {'source': '/articles/ppf-finish-guide{.html}?', 'destination': '/guides/ppf-clear-matte-color', 'permanent': True},
+                        {'source': '/articles/choosing-ppf-studio-rishon{.html}?', 'destination': '/guides/ppf-rishon-lezion', 'permanent': True},
                         {'source': '/index.html', 'destination': '/', 'permanent': True},
-                        {'source': '/articles/index.html', 'destination': '/guides', 'permanent': True},
+                        {'source': '/articles/index{.html}?', 'destination': '/guides', 'permanent': True},
                         {'source': '/articles', 'destination': '/guides', 'permanent': True}],
           'headers': [{'source': '/assets/(.*)', 'headers': [{'key': 'Cache-Control', 'value': 'public, max-age=604800'}]},
                       {'source': '/(.*)', 'headers': [{'key': 'X-Content-Type-Options', 'value': 'nosniff'}, {'key': 'Referrer-Policy', 'value': 'strict-origin-when-cross-origin'}]}]}

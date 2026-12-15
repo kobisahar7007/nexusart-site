@@ -3,27 +3,27 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/articles/what-is-ppf.html",
+      "source": "/articles/what-is-ppf{.html}?",
       "destination": "/guides/ppf-guide",
       "permanent": true
     },
     {
-      "source": "/articles/full-vs-partial-ppf.html",
+      "source": "/articles/full-vs-partial-ppf{.html}?",
       "destination": "/guides/full-front-vs-full-body",
       "permanent": true
     },
     {
-      "source": "/articles/ppf-new-car.html",
+      "source": "/articles/ppf-new-car{.html}?",
       "destination": "/services/new-car-protection",
       "permanent": true
     },
     {
-      "source": "/articles/ppf-finish-guide.html",
+      "source": "/articles/ppf-finish-guide{.html}?",
       "destination": "/guides/ppf-clear-matte-color",
       "permanent": true
     },
     {
-      "source": "/articles/choosing-ppf-studio-rishon.html",
+      "source": "/articles/choosing-ppf-studio-rishon{.html}?",
       "destination": "/guides/ppf-rishon-lezion",
       "permanent": true
     },
@@ -33,7 +33,7 @@
       "permanent": true
     },
     {
-      "source": "/articles/index.html",
+      "source": "/articles/index{.html}?",
       "destination": "/guides",
       "permanent": true
     },
