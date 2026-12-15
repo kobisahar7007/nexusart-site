@@ -444,3 +444,41 @@ main,footer,.hero2,section{overflow-x:clip}
   .hero2 .mark{width:min(46%,190px)}
   .hero2 .lede{margin:18px 0 20px;font-size:16px}
 }
+
+/* ---- animated logo (hero) ---- */
+.hero2 .mark.lg{overflow:visible;animation:lgGlitch 8s calc(var(--md,.2s) + 4s) infinite;height:auto;aspect-ratio:1281/1240}
+.lg .lg-sil{fill:#0b0b0b;transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:lgSil .5s calc(var(--md,.2s)) cubic-bezier(.2,1.3,.4,1) forwards}
+.lg .lg-y{fill:#ffd400;stroke:#ffd400}.lg .lg-w{fill:#fff;stroke:#fff}
+.lg .lg-p{stroke-width:7;stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0;stroke-linejoin:round;
+  animation:lgDraw .55s calc(var(--md,.2s) + var(--t)) ease-out forwards,lgFill .35s calc(var(--md,.2s) + var(--t) + .3s) forwards}
+.lg .lg-smile{transform-box:fill-box;transform-origin:50% 55%;
+  animation:lgDraw .5s calc(var(--md,.2s) + var(--t)) ease-out forwards,lgFill .3s calc(var(--md,.2s) + var(--t) + .25s) forwards,
+  lgPop .7s calc(var(--md,.2s) + var(--t)) cubic-bezier(.2,1.5,.4,1) both,lgBob 5s calc(var(--md,.2s) + 2.4s) ease-in-out infinite}
+.lg:hover .lg-smile,.lg:active .lg-smile{animation:lgSpin .9s cubic-bezier(.3,1.4,.5,1);fill-opacity:1;stroke-width:0;stroke-dashoffset:0}
+.lg .lg-drop{opacity:0;transform-box:fill-box;transform-origin:50% 0;animation:lgDrip 4.6s calc(var(--md,.2s) + 1.7s + var(--dd)) ease-in infinite}
+.lg .lg-drop.lg-y{stroke:none}.lg .lg-drop.lg-w{stroke:none}
+.lg .lg-sheen{animation:lgSheen 6s calc(var(--md,.2s) + 1.9s) ease-in-out infinite}
+@keyframes lgSil{from{opacity:0;transform:scale(.9) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes lgDraw{to{stroke-dashoffset:0}}
+@keyframes lgFill{to{fill-opacity:1;stroke-width:0}}
+@keyframes lgPop{0%{transform:scale(.4) rotate(-40deg)}100%{transform:none}}
+@keyframes lgBob{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}60%{transform:rotate(5deg) translateY(-6px)}}
+@keyframes lgSpin{from{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.15)}to{transform:rotate(360deg) scale(1)}}
+@keyframes lgDrip{0%{opacity:0;transform:translateY(-16px) scale(.3,.2)}14%{opacity:1;transform:translateY(-8px) scale(.8,.8)}34%{opacity:1;transform:translateY(0) scale(1,1.35)}72%{opacity:1;transform:translateY(150px) scale(.75,1.15)}82%,100%{opacity:0;transform:translateY(190px) scale(.5)}}
+@keyframes lgSheen{0%{transform:translateX(0)}40%,100%{transform:translateX(2000px)}}
+@keyframes lgGlitch{0%,88%,92%,100%{transform:rotate(3deg);filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}89%{transform:rotate(3deg) translate(-7px,2px) skewX(-5deg);filter:drop-shadow(6px 0 0 #ff2a2a) drop-shadow(-6px 0 0 #00e5ff)}90.5%{transform:rotate(3deg) translate(6px,-3px) skewX(4deg);filter:drop-shadow(-5px 0 0 #ff2a2a) drop-shadow(5px 0 0 #00e5ff)}}
+
+/* header + footer logo: film sheen across the real logo, wobble on hover */
+.top .logo,footer .logo{position:relative;isolation:isolate}
+.top .logo::after,footer .logo::after{content:"";position:absolute;inset:0;pointer-events:none;
+  -webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat;
+  background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 0 0/300% 100% no-repeat;
+  background-position:120% 0;animation:lgHead 7s 1.5s ease-in-out infinite}
+.top .logo:hover img,footer .logo:hover img{animation:lgWob .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes lgHead{0%{background-position:120% 0}30%,100%{background-position:-20% 0}}
+@keyframes lgWob{0%{transform:none}30%{transform:rotate(-8deg) scale(1.08)}60%{transform:rotate(5deg)}100%{transform:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .lg .lg-sil{opacity:1}.lg .lg-p{fill-opacity:1;stroke-width:0}.lg .lg-drop,.lg .lg-sheen{display:none}
+  .top .logo::after,footer .logo::after{display:none}
+}

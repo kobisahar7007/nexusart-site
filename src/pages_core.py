@@ -1,3 +1,4 @@
+from logo_anim import logo_anim
 from build import *
 from content_guides import G, GBY
 from pages_services import S, process_steps, STEPS, COVERAGE
@@ -32,7 +33,7 @@ def home():
 <p class="lede">סטודיו שמתחיל באבחון ולא במכירה. בודקים את הצבע, שומעים איך אתם נוסעים, ומתאימים PPF, ננו קרמי, פוליש או שילוב. ואומרים לכם גם מה כל פתרון לא עושה.</p>
 <div class="row"><a class="btn btn-y" data-loc="hero" href="{wa('היי נקסוס ארט, אשמח לשלוח תמונות של הרכב ולקבל המלצה')}">{ICON['wa']}שלחו תמונה של הרכב</a><a class="btn btn-o" style="color:#fff" href="{rel('/planner')}">איזה ציפוי מתאים לי? 60 שניות</a></div>
 <div class="facts"><span>{ICON['shield']}שותפים של PURE PPF</span><span>{ICON['pin']}דוד סחרוב 3, ראשון לציון</span><span>{ICON['clock']}בתיאום מראש</span><span>עברית · русский · English</span></div></div>
-<img class="mark" src="{A('logo.svg')}" alt="הלוגו של נקסוס ארט: סמיילי צהוב מטפטף וכיתוב גרפיטי" width="430" height="395">
+{logo_anim("הלוגו של נקסוס ארט: סמיילי צהוב מטפטף וכיתוב גרפיטי")}
 </div></section>
 {marquee(['PPF שקוף','PPF מט וצבעוני','ציפוי ננו קרמי','פוליש ותיקון צבע','דיטיילינג','עטיפת ויניל'])}
 {marquee(['CUSTOMIZE YOUR VISION','PURE PPF PARTNER','RISHON LEZION'],'k')}
