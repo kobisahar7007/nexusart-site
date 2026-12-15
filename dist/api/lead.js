@@ -3,7 +3,9 @@
 //   LEAD_WEBHOOK_URL  optional: Make/Zapier/Google Apps Script/CRM webhook (JSON POST)
 //   RESEND_API_KEY + LEAD_EMAIL_TO (+ LEAD_EMAIL_FROM)  optional: email via Resend
 //   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID  optional: instant Telegram alert
+//   BLOB_READ_WRITE_TOKEN  set by the connected private Blob store: every lead is also saved there (view at /api/leads?key=LEADS_KEY)
 // If no destination is configured the endpoint answers 503, and the site sends the visitor to WhatsApp instead.
+import { put } from '@vercel/blob';
 const clean = (v, n = 300) => String(v ?? '').replace(/[<>]/g, '').trim().slice(0, n);
 
 export default async function handler(req, res) {
@@ -18,6 +20,13 @@ export default async function handler(req, res) {
   if (b.website) return res.status(200).json({ ok: true }); // honeypot
 
   const text = `ליד חדש מהאתר\nשם: ${lead.name}\nטלפון: ${lead.phone}\nרכב: ${lead.car}\nשירות: ${lead.service}\n${lead.plan ? 'המלצת מתכנן: ' + lead.plan + '\n' : ''}${lead.zones ? 'אזורי כיסוי: ' + lead.zones + '\n' : ''}הודעה: ${lead.msg}\nעמוד: ${lead.page}`;
+  let stored = false;
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      await put(`leads/${lead.at.replace(/[:.]/g, '-')}-${Math.random().toString(36).slice(2, 8)}.json`, JSON.stringify(lead), { access: 'private', contentType: 'application/json', addRandomSuffix: false });
+      stored = true;
+    } catch (e) { console.error('LEAD blob save failed', e?.message); }
+  }
   const jobs = [];
   if (process.env.LEAD_WEBHOOK_URL) jobs.push(fetch(process.env.LEAD_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) }));
   if (process.env.RESEND_API_KEY && process.env.LEAD_EMAIL_TO) jobs.push(fetch('https://api.resend.com/emails', {
@@ -27,9 +36,9 @@ export default async function handler(req, res) {
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) jobs.push(fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text }),
   }));
-  if (!jobs.length) { console.log('LEAD (no destination configured)', JSON.stringify(lead)); return res.status(503).json({ ok: false, error: 'no-destination' }); }
+  if (!jobs.length) { console.log('LEAD (no destination configured)', JSON.stringify(lead)); return res.status(503).json({ ok: false, stored, error: 'no-destination' }); }
   const r = await Promise.allSettled(jobs);
   const ok = r.some(x => x.status === 'fulfilled' && x.value.ok);
   if (!ok) console.error('LEAD delivery failed', JSON.stringify(lead));
-  return res.status(ok ? 200 : 502).json({ ok });
+  return res.status(ok ? 200 : 502).json({ ok, stored });
 }

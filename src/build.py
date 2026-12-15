@@ -224,7 +224,7 @@ def build():
     from content_guides import G
     kb = [{'t': x['title'], 'a': next((l[2:].strip() for l in x['body'].split('\n') if l.startswith('!!')), x['desc'])} for x in G]
     open(os.path.join(DIST, 'api', '_kb.js'), 'w', encoding='utf-8').write('export default ' + json.dumps(kb, ensure_ascii=False) + ';\n')
-    open(os.path.join(DIST, 'package.json'), 'w').write(json.dumps({'name': 'nexusart-site', 'private': True, 'type': 'module'}, indent=2))
+    open(os.path.join(DIST, 'package.json'), 'w').write(json.dumps({'name': 'nexusart-site', 'private': True, 'type': 'module', 'dependencies': {'@vercel/blob': '^2.9.0'}}, indent=2))
     vc = {'cleanUrls': True, 'trailingSlash': False,
           'redirects': [{'source': '/articles/what-is-ppf{.html}?', 'destination': '/guides/ppf-guide', 'permanent': True},
                         {'source': '/articles/full-vs-partial-ppf{.html}?', 'destination': '/guides/full-front-vs-full-body', 'permanent': True},
