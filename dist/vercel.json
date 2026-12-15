@@ -1,0 +1,70 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/articles/what-is-ppf.html",
+      "destination": "/guides/ppf-guide",
+      "permanent": true
+    },
+    {
+      "source": "/articles/full-vs-partial-ppf.html",
+      "destination": "/guides/full-front-vs-full-body",
+      "permanent": true
+    },
+    {
+      "source": "/articles/ppf-new-car.html",
+      "destination": "/services/new-car-protection",
+      "permanent": true
+    },
+    {
+      "source": "/articles/ppf-finish-guide.html",
+      "destination": "/guides/ppf-clear-matte-color",
+      "permanent": true
+    },
+    {
+      "source": "/articles/choosing-ppf-studio-rishon.html",
+      "destination": "/guides/ppf-rishon-lezion",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/articles/index.html",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/articles",
+      "destination": "/guides",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

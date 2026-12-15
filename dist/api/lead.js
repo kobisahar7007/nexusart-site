@@ -1,0 +1,35 @@
+// POST /api/lead  -> forwards a lead to the configured destinations.
+// Env (set in Vercel, never in the browser):
+//   LEAD_WEBHOOK_URL  optional: Make/Zapier/Google Apps Script/CRM webhook (JSON POST)
+//   RESEND_API_KEY + LEAD_EMAIL_TO (+ LEAD_EMAIL_FROM)  optional: email via Resend
+//   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID  optional: instant Telegram alert
+// If no destination is configured the endpoint answers 503, and the site sends the visitor to WhatsApp instead.
+const clean = (v, n = 300) => String(v ?? '').replace(/[<>]/g, '').trim().slice(0, n);
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ ok: false });
+  const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const lead = {
+    name: clean(b.name, 80), phone: clean(b.phone, 20).replace(/[^\d+]/g, ''), car: clean(b.car, 80),
+    service: clean(b.service, 60), msg: clean(b.msg, 1000), plan: clean(b.plan, 120), zones: clean(b.zones, 300),
+    page: clean(b.page, 120), at: new Date().toISOString(), ua: clean(req.headers['user-agent'], 160),
+  };
+  if (lead.name.length < 2 || !/^(\+?972|0)\d{8,9}$/.test(lead.phone)) return res.status(400).json({ ok: false, error: 'invalid' });
+  if (b.website) return res.status(200).json({ ok: true }); // honeypot
+
+  const text = `ליד חדש מהאתר\nשם: ${lead.name}\nטלפון: ${lead.phone}\nרכב: ${lead.car}\nשירות: ${lead.service}\n${lead.plan ? 'המלצת מתכנן: ' + lead.plan + '\n' : ''}${lead.zones ? 'אזורי כיסוי: ' + lead.zones + '\n' : ''}הודעה: ${lead.msg}\nעמוד: ${lead.page}`;
+  const jobs = [];
+  if (process.env.LEAD_WEBHOOK_URL) jobs.push(fetch(process.env.LEAD_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) }));
+  if (process.env.RESEND_API_KEY && process.env.LEAD_EMAIL_TO) jobs.push(fetch('https://api.resend.com/emails', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: process.env.LEAD_EMAIL_FROM || 'Nexus Art <onboarding@resend.dev>', to: process.env.LEAD_EMAIL_TO.split(','), subject: `ליד חדש: ${lead.name} · ${lead.service}`, text }),
+  }));
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) jobs.push(fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text }),
+  }));
+  if (!jobs.length) { console.log('LEAD (no destination configured)', JSON.stringify(lead)); return res.status(503).json({ ok: false, error: 'no-destination' }); }
+  const r = await Promise.allSettled(jobs);
+  const ok = r.some(x => x.status === 'fulfilled' && x.value.ok);
+  if (!ok) console.error('LEAD delivery failed', JSON.stringify(lead));
+  return res.status(ok ? 200 : 502).json({ ok });
+}
