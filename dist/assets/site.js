@@ -40,12 +40,12 @@ $$('form.form').forEach(f=>{
     d.page=location.pathname;d.plan=window.__nxPlan||'';d.zones=(window.__nxZones||[]).join(', ');
     try{d.utm=sessionStorage.getItem('nxUtm')||'';d.ref=sessionStorage.getItem('nxRef')||''}catch(x){}
     const btn=$('button[type=submit]',f),bt=$('.bt',btn),bt0=bt.textContent;btn.disabled=true;btn.setAttribute('aria-busy','true');bt.textContent='שולחים…';
-    let saved=false;
-    try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));saved=r.ok||!!j.stored;
+    let saved=false,stored=false;
+    try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));saved=r.ok;stored=!!j.stored;
       if(r.status===400){err.textContent='משהו בפרטים לא תקין. בדקו את השם והטלפון ונסו שוב.';btn.disabled=false;btn.removeAttribute('aria-busy');bt.textContent=bt0;return}}catch(x){}
-    track('lead_submit',{service:d.service||'',page:location.pathname,saved,area:d.area||''});
+    track('lead_submit',{service:d.service||'',page:location.pathname,saved,stored,area:d.area||''});
     const ok=$('.ok',f);
-    $('.ok-t',ok).textContent=saved?'תודה! הפרטים נשמרו אצלנו.':'עוד צעד אחד: שלחו לנו את הפרטים בוואטסאפ';
+    $('.ok-t',ok).textContent=saved?'תודה! קיבלנו את הפרטים ונחזור אליכם בהקדם.':stored?'הפרטים נשמרו. לתשובה הכי מהירה, שלחו אותם גם בוואטסאפ:':'עוד צעד אחד: שלחו לנו את הפרטים בוואטסאפ';
     const wa=$('.ok-wa',ok);wa.href=waLink(msg+'\n(אצרף תמונות של הרכב)');
     f.classList.add('sent');btn.disabled=false;btn.removeAttribute('aria-busy');bt.textContent=bt0;ok.focus();
   });
