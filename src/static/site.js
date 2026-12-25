@@ -18,26 +18,36 @@ $$('[data-strip]').forEach(w=>{const s=$('.strip',w);$$('.strip-nav button',w).f
   s.tabIndex=0;s.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')s.scrollBy({left:-300,behavior:'smooth'});if(e.key==='ArrowRight')s.scrollBy({left:300,behavior:'smooth'})})});
 
 /* lead forms */
+// keep campaign info for the whole visit (first touch)
+try{const q=new URLSearchParams(location.search),u={};['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'].forEach(k=>{if(q.get(k))u[k]=q.get(k).slice(0,80)});
+  if(Object.keys(u).length&&!sessionStorage.getItem('nxUtm'))sessionStorage.setItem('nxUtm',JSON.stringify(u));
+  if(!sessionStorage.getItem('nxRef'))sessionStorage.setItem('nxRef',(document.referrer&&!document.referrer.includes(location.host))?document.referrer.slice(0,120):'')}catch(x){}
 $$('form.form').forEach(f=>{
+  const fe=(n,t)=>{const i=$('[name='+n+']',f),m=$('#'+i.getAttribute('aria-describedby'),f);if(m)m.textContent=t||'';i.setAttribute('aria-invalid',t?'true':'false')};
+  ['name','phone'].forEach(n=>$('[name='+n+']',f).addEventListener('input',()=>fe(n,'')));
   f.addEventListener('submit',async e=>{
     e.preventDefault();
     const d=Object.fromEntries(new FormData(f).entries());
     const err=$('.err',f);err.textContent='';
     const phone=(d.phone||'').replace(/[^\d+]/g,'');
-    if(!d.name||d.name.trim().length<2){err.textContent='נשמח לדעת איך לפנות אליכם';$('[name=name]',f).focus();return}
-    if(!/^(\+?972|0)5\d{8}$/.test(phone)&&!/^(\+?972|0)[2-9]\d{7,8}$/.test(phone)){err.textContent='מספר הטלפון לא נראה תקין, בדקו שוב';$('[name=phone]',f).focus();return}
+    let bad=null;
+    if(!d.name||d.name.trim().length<2){fe('name','נשמח לדעת איך לפנות אליכם');bad=bad||'name'}else fe('name','');
+    if(!/^(\+?972|0)5\d{8}$/.test(phone)&&!/^(\+?972|0)[2-9]\d{7,8}$/.test(phone)){fe('phone','מספר הטלפון לא נראה תקין, בדקו שוב');bad=bad||'phone'}else fe('phone','');
+    if(bad){$('[name='+bad+']',f).focus();return}
     const extra=window.__nxPlan?('\nהמלצת המתכנן: '+window.__nxPlan):'';
     const zones=window.__nxZones&&window.__nxZones.length?('\nאזורי כיסוי: '+window.__nxZones.join(', ')):'';
-    const msg=`היי נקסוס ארט, אשמח לייעוץ.\nשם: ${d.name}\nטלפון: ${phone}\nרכב: ${d.car||'-'}\nשירות: ${d.service||'-'}${extra}${zones}\n${d.msg||''}`;
+    const msg=`היי נקסוס ארט, אשמח לייעוץ.\nשם: ${d.name}\nטלפון: ${phone}\nרכב: ${d.car||'-'}\nשירות: ${d.service||'-'}${d.area?'\nאזור: '+d.area:''}${extra}${zones}\n${d.msg||''}`;
     d.page=location.pathname;d.plan=window.__nxPlan||'';d.zones=(window.__nxZones||[]).join(', ');
-    const btn=$('button[type=submit]',f);btn.disabled=true;
+    try{d.utm=sessionStorage.getItem('nxUtm')||'';d.ref=sessionStorage.getItem('nxRef')||''}catch(x){}
+    const btn=$('button[type=submit]',f),bt=$('.bt',btn),bt0=bt.textContent;btn.disabled=true;btn.setAttribute('aria-busy','true');bt.textContent='שולחים…';
     let saved=false;
-    try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});saved=r.ok}catch(x){}
-    track('lead_submit',{service:d.service||'',page:location.pathname,saved});
+    try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));saved=r.ok||!!j.stored;
+      if(r.status===400){err.textContent='משהו בפרטים לא תקין. בדקו את השם והטלפון ונסו שוב.';btn.disabled=false;btn.removeAttribute('aria-busy');bt.textContent=bt0;return}}catch(x){}
+    track('lead_submit',{service:d.service||'',page:location.pathname,saved,area:d.area||''});
     const ok=$('.ok',f);
-    $('.ok-t',ok).textContent=saved?'קיבלנו את הפרטים. נחזור אליכם בהקדם.':'עוד צעד אחד: שלחו לנו את הפרטים בוואטסאפ';
+    $('.ok-t',ok).textContent=saved?'תודה! הפרטים נשמרו אצלנו.':'עוד צעד אחד: שלחו לנו את הפרטים בוואטסאפ';
     const wa=$('.ok-wa',ok);wa.href=waLink(msg+'\n(אצרף תמונות של הרכב)');
-    f.classList.add('sent');btn.disabled=false;
+    f.classList.add('sent');btn.disabled=false;btn.removeAttribute('aria-busy');bt.textContent=bt0;ok.focus();
   });
 });
 

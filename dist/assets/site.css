@@ -493,3 +493,18 @@ main,footer,.hero2,section{overflow-x:clip}
 .model:hover::after{opacity:.5;transform:rotate(8deg) scale(1.1)}
 .model.other{background:var(--yellow);border-color:var(--yellow)}.model.other b{color:#000}.model.other span{color:#000}
 @media(max-width:560px){.models{grid-template-columns:1fr 1fr}.model b{font-size:24px}}
+
+/* ---- lead form v2 ---- */
+.form .fe{color:#ff8a80;font-size:13px;font-weight:600;min-height:0}
+.form .fe:empty{display:none}
+.form [aria-invalid=true]{border-color:#ff8a80}
+.form .pref{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form .pref legend{font-size:14.5px;font-weight:600;margin-bottom:6px;width:100%}
+.form .pill{display:inline-flex;cursor:pointer}
+.form .pill input{position:absolute;opacity:0;width:1px;height:1px}
+.form .pill span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:15px}
+.form .pill input:checked+span{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.form .pill input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
+.form .pref select{flex:1;min-width:160px}
+.form button[aria-busy=true]{opacity:.7;cursor:progress}
+.form .ok:focus{outline:none}

@@ -14,12 +14,13 @@ export default async function handler(req, res) {
   const lead = {
     name: clean(b.name, 80), phone: clean(b.phone, 20).replace(/[^\d+]/g, ''), car: clean(b.car, 80),
     service: clean(b.service, 60), msg: clean(b.msg, 1000), plan: clean(b.plan, 120), zones: clean(b.zones, 300),
-    page: clean(b.page, 120), at: new Date().toISOString(), ua: clean(req.headers['user-agent'], 160),
+    page: clean(b.page, 120), contact: clean(b.contact, 20), when: clean(b.when, 20), area: clean(b.area, 40),
+    utm: clean(b.utm, 400), ref: clean(b.ref, 160), at: new Date().toISOString(), ua: clean(req.headers['user-agent'], 160),
   };
   if (lead.name.length < 2 || !/^(\+?972|0)\d{8,9}$/.test(lead.phone)) return res.status(400).json({ ok: false, error: 'invalid' });
   if (b.website) return res.status(200).json({ ok: true }); // honeypot
 
-  const text = `ליד חדש מהאתר\nשם: ${lead.name}\nטלפון: ${lead.phone}\nרכב: ${lead.car}\nשירות: ${lead.service}\n${lead.plan ? 'המלצת מתכנן: ' + lead.plan + '\n' : ''}${lead.zones ? 'אזורי כיסוי: ' + lead.zones + '\n' : ''}הודעה: ${lead.msg}\nעמוד: ${lead.page}`;
+  const text = `ליד חדש מהאתר\nשם: ${lead.name}\nטלפון: ${lead.phone}\nרכב: ${lead.car}\nשירות: ${lead.service}\n${lead.plan ? 'המלצת מתכנן: ' + lead.plan + '\n' : ''}${lead.zones ? 'אזורי כיסוי: ' + lead.zones + '\n' : ''}${lead.area ? 'אזור: ' + lead.area + '\n' : ''}חזרה: ${lead.contact || '-'}${lead.when ? ' (' + lead.when + ')' : ''}\nהודעה: ${lead.msg}\nעמוד: ${lead.page}${lead.utm ? '\nקמפיין: ' + lead.utm : ''}`;
   let stored = false;
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {

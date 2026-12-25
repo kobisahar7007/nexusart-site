@@ -99,22 +99,26 @@ def inline_cta(t=None):
     return f'''<aside class="inl"><div><strong>{e(t)}</strong><p>שלחו תמונה של הרכב, דגם ושנתון, ונחזור עם המלצה מקצועית. בלי התחייבות.</p></div><div class="row"><a class="btn btn-y" data-loc="inline-cta" href="{wa('היי נקסוס ארט, קראתי באתר ואשמח להמלצה לרכב שלי: ')}">{ICON['wa']}שלחו תמונה בוואטסאפ</a></div></aside>'''
 
 SERVICE_OPTS = ['PPF שקוף', 'PPF צבעוני / מט', 'ציפוי ננו קרמי', 'פוליש ותיקון צבע', 'דיטיילינג', 'עטיפת ויניל', 'עוד לא יודע/ת, תמליצו לי']
-def lead_form(title='בואו נתאים לרכב שלכם הגנה', sub=None, service=None, band='band-y'):
+LF = {'n': 0}
+def lead_form(title='בואו נתאים לרכב שלכם הגנה', sub=None, service=None, band='band-y', area=''):
+    LF['n'] += 1; fid = f'lf{LF["n"]}'
     sub = sub or 'השאירו פרטים או שלחו תמונה בוואטסאפ. נבין מה מצב הרכב, איך הוא משמש אתכם ומה חשוב לכם, ונחזור עם המלצה והצעה. בלי לחץ ובלי התחייבות.'
     opts = ''.join('<option%s>%s</option>' % (' selected' if o == service else '', o) for o in SERVICE_OPTS)
     return f'''<section class="{band}" id="lead"><div class="wrap lead">
 <div><div class="kicker">ייעוץ והצעת מחיר</div><h2 class="d" style="margin-top:14px">{e(title)}</h2><p class="lede" style="color:inherit;opacity:.85;margin-top:18px">{e(sub)}</p>
 <div class="nap"><a href="{wa('היי נקסוס ארט, אשמח לייעוץ לרכב שלי')}" data-loc="lead-nap">{ICON['wa']}וואטסאפ: {SITE['phone']}</a><a href="tel:{SITE['tel']}" data-loc="lead-nap">{ICON['tel']}{SITE['phone']}</a><a href="{SITE['maps']}">{ICON['pin']}{SITE['area']}, {SITE['street']}, {SITE['city']}</a><span>{ICON['clock']}{SITE['hours']}</span></div></div>
-<form class="form" novalidate>
-<label>שם<input name="name" autocomplete="name" required></label>
-<label>טלפון<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+<form class="form" novalidate aria-label="טופס פנייה">
+<label>שם<input name="name" autocomplete="name" required aria-required="true" aria-describedby="{fid}-e-name"><small class="fe" id="{fid}-e-name"></small></label>
+<label>טלפון<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="{fid}-e-phone" placeholder="05X-XXXXXXX" dir="ltr"><small class="fe" id="{fid}-e-phone"></small></label>
 <label>דגם ושנתון<input name="car" placeholder="למשל: טסלה Model Y 2025"></label>
 <label>מה מעניין אתכם?<select name="service">{opts}</select></label>
+<fieldset class="full pref"><legend>איך נוח שנחזור אליכם?</legend><label class="pill"><input type="radio" name="contact" value="וואטסאפ" checked><span>וואטסאפ</span></label><label class="pill"><input type="radio" name="contact" value="שיחה"><span>שיחה</span></label>
+<select name="when" aria-label="מתי נוח"><option value="">מתי נוח? (לא חובה)</option><option>בוקר</option><option>צהריים</option><option>ערב</option></select></fieldset>
 <label class="full">משהו שחשוב שנדע? (לא חובה)<textarea name="msg" placeholder="רכב חדש שמגיע בשבוע הבא, הרבה נסיעות בכביש 6…"></textarea></label>
-<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="err full" role="alert"></p>
-<button class="btn btn-y full" type="submit">שלחו ונחזור אליכם</button>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="area" value="{area}"><p class="err full" role="alert"></p>
+<button class="btn btn-y full" type="submit"><span class="bt">שלחו ונחזור אליכם</span></button>
 <p class="fine full">הפרטים משמשים רק לחזרה אליכם בנוגע לפנייה. <a href="{rel('/privacy')}">מדיניות פרטיות</a></p>
-<div class="ok" aria-live="polite"><h3 class="ok-t"></h3><p style="color:var(--mute);margin:10px 0 16px">הכי מהיר: לשלוח לנו 2-3 תמונות של הרכב בוואטסאפ. ככה ההמלצה מדויקת יותר.</p><a class="btn btn-wa ok-wa" data-loc="form-success" href="#">{ICON['wa']}המשך בוואטסאפ עם התמונות</a></div>
+<div class="ok" aria-live="polite" tabindex="-1"><h3 class="ok-t"></h3><p style="color:var(--mute);margin:10px 0 16px">הכי מהיר: לשלוח לנו 2-3 תמונות של הרכב בוואטסאפ. ככה ההמלצה מדויקת יותר.</p><a class="btn btn-wa ok-wa" data-loc="form-success" href="#">{ICON['wa']}המשך בוואטסאפ עם התמונות</a></div>
 </form></div></section>'''
 
 def faq_html(faqs, band=''):
@@ -149,7 +153,7 @@ def footer():
 <ul><li><a href="tel:{SITE['tel']}" data-loc="footer">{SITE['phone']}</a></li><li><a href="{SITE['maps']}">{SITE['area']}, {SITE['street']}, {SITE['city']}</a></li><li>{SITE['hours']}</li><li><a href="{SITE['instagram']}">אינסטגרם</a> · <a href="{SITE['facebook']}">פייסבוק</a></li></ul></div>
 <div><h4>שירותים</h4><ul>{s}</ul></div>
 <div><h4>מרכז הידע</h4><ul>{g}<li><a href="{rel('/guides')}"><b>כל המדריכים</b></a></li><li><a href="{rel('/glossary')}">מילון מונחים</a></li></ul></div>
-<div><h4>הסטודיו</h4><ul><li><a href="{rel('/about')}">אודות</a></li><li><a href="{rel('/process')}">תהליך העבודה</a></li><li><a href="{rel('/gallery')}">עבודות</a></li><li><a href="{rel('/maintenance')}">הוראות תחזוקה</a></li><li><a href="{rel('/faq')}">שאלות נפוצות</a></li><li><a href="{rel('/send-car-photos')}">שליחת תמונות</a></li><li><a href="{rel('/contact')}">צור קשר</a></li></ul></div>
+<div><h4>הסטודיו</h4><ul><li><a href="{rel('/about')}">אודות</a></li><li><a href="{rel('/process')}">תהליך העבודה</a></li><li><a href="{rel('/gallery')}">עבודות</a></li><li><a href="{rel('/maintenance')}">הוראות תחזוקה</a></li><li><a href="{rel('/faq')}">שאלות נפוצות</a></li><li><a href="{rel('/send-car-photos')}">שליחת תמונות</a></li><li><a href="{rel('/areas')}">אזורי שירות</a></li><li><a href="{rel('/contact')}">צור קשר</a></li></ul></div>
 </div><div class="legal"><span>© 2026 Nexus Art. כל הזכויות שמורות.</span><span><a href="{rel('/privacy')}">פרטיות</a> · <a href="{rel('/accessibility')}">הצהרת נגישות</a> · <a href="{rel('/terms')}">תנאי שימוש</a></span></div></div></footer>
 <a class="fab" href="{wa('היי נקסוס ארט, אשמח לייעוץ')}" data-loc="fab" aria-label="וואטסאפ">{ICON['wa']}</a>
 <nav class="mbar" aria-label="פנייה מהירה"><a class="wa" href="{wa('היי נקסוס ארט, אשמח לייעוץ לרכב שלי')}" data-loc="mbar">{ICON['wa']}וואטסאפ</a><a class="tel" href="tel:{SITE['tel']}" data-loc="mbar">{ICON['tel']}חייגו</a><a class="go" href="{rel('/planner')}">{ICON['shield']}מה מתאים לרכב?</a></nav>'''
@@ -213,8 +217,8 @@ def build():
     adir = os.path.join(HERE, '..', 'assets')
     for f in os.listdir(adir): shutil.copy(os.path.join(adir, f), os.path.join(DIST, 'assets', f))
     shutil.copy(os.path.join(HERE, 'static', 'smiley.svg'), os.path.join(DIST, 'assets', 'favicon.svg'))
-    import pages_core, pages_services, pages_knowledge
-    pages_core.build_all(); pages_services.build_all(); pages_knowledge.build_all()
+    import pages_core, pages_services, pages_knowledge, pages_areas
+    pages_core.build_all(); pages_services.build_all(); pages_knowledge.build_all(); pages_areas.build_all()
     # sitemap + robots
     urls = ''.join(f'<url><loc>{SITE["domain"]}{p if p != "/" else "/"}</loc><lastmod>{TODAY}</lastmod></url>' for p, _ in PAGES if p not in ('/thanks',))
     open(os.path.join(DIST, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
