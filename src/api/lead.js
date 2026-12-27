@@ -47,9 +47,9 @@ export default async function handler(req, res) {
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) jobs.push(fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text }),
   }));
-  if (!jobs.length) { console.log('LEAD (no destination configured)', JSON.stringify(lead)); return res.status(503).json({ ok: false, stored, error: 'no-destination' }); }
+  if (!jobs.length) { console.log('LEAD (no destination configured)', stored ? 'stored as ' + file : JSON.stringify(lead)); return res.status(503).json({ ok: false, stored, error: 'no-destination' }); }
   const r = await Promise.allSettled(jobs);
   const ok = r.some(x => x.status === 'fulfilled' && x.value.ok);
-  if (!ok) console.error('LEAD delivery failed', JSON.stringify(lead));
+  if (!ok) console.error('LEAD delivery failed', stored ? 'stored as ' + file : JSON.stringify(lead));
   return res.status(ok ? 200 : 502).json({ ok, stored });
 }
